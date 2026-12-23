@@ -20,9 +20,6 @@ function getRequiredEnv(name: string): string {
 const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
 const adminEmail = getRequiredEnv("ADMIN_EMAIL");
 
-// Optional: public HTTPS URL of your company logo
-const logoUrl = "https://buildinreality.com/logos/Buildinreality%20white%20logo.png";
-
 const sesClient = new SESv2Client({
   region: process.env.SES_REGION,
   credentials: {
@@ -30,6 +27,9 @@ const sesClient = new SESv2Client({
     secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
   },
 });
+
+// Optional: public HTTPS URL of your company logo
+const logoUrl = "https://buildinreality.com/logos/Buildinreality%20white%20logo.png";
 
 const BRAND = {
   navy: "#101828",
