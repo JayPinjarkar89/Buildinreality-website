@@ -7,26 +7,6 @@ import {
 // CONFIGURATION
 // ==========================================
 
-// function getRequiredEnv(name: string): string {
-//   const value = process.env[name];
-
-//   if (!value) {
-//     throw new Error(`Missing environment variable: ${name}`);
-//   }
-
-//   return value;
-// }
-
-// const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
-// const adminEmail = getRequiredEnv("ADMIN_EMAIL");
-
-// const sesClient = new SESv2Client({
-//   region: process.env.SES_REGION,
-//   credentials: {
-//     accessKeyId: process.env.SES_ACCESS_KEY_ID!,
-//     secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
-//   },
-// });
 function getRequiredEnv(name: string): string {
   const value = process.env[name]?.trim();
 
@@ -381,15 +361,8 @@ export async function sendFormEmails({
   const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
   const adminEmail = getRequiredEnv("ADMIN_EMAIL");
   const region = getRequiredEnv("SES_REGION");
-  const accessKeyId = getRequiredEnv("SES_ACCESS_KEY_ID");
-  const secretAccessKey = getRequiredEnv("SES_SECRET_ACCESS_KEY");
-
   const sesClient = new SESv2Client({
     region,
-    credentials: {
-      accessKeyId,
-      secretAccessKey,
-    },
   });
 
   const safeName = escapeHtml(customerName);
@@ -663,32 +636,31 @@ https://buildinreality.com/
   // SEND BOTH EMAILS
   // ========================================
 
-  await Promise.all([
 
+  // ========================================
+  // SEND ADMIN + CUSTOMER EMAILS
+  // ========================================
+
+  const results = await Promise.allSettled([
     // ADMIN NOTIFICATION
     sesClient.send(
       new SendEmailCommand({
         FromEmailAddress: fromEmail,
-
         Destination: {
           ToAddresses: [adminEmail],
         },
-
         ReplyToAddresses: [replyTo || customerEmail],
-
         Content: {
           Simple: {
             Subject: {
               Data: `New Inquiry: ${subject}`,
               Charset: "UTF-8",
             },
-
             Body: {
               Html: {
                 Data: emailLayout(adminContent),
                 Charset: "UTF-8",
               },
-
               Text: {
                 Data: adminText,
                 Charset: "UTF-8",
@@ -703,24 +675,20 @@ https://buildinreality.com/
     sesClient.send(
       new SendEmailCommand({
         FromEmailAddress: fromEmail,
-
         Destination: {
           ToAddresses: [customerEmail],
         },
-
         Content: {
           Simple: {
             Subject: {
               Data: "Thank You for Contacting Build in Reality",
               Charset: "UTF-8",
             },
-
             Body: {
               Html: {
                 Data: emailLayout(customerContent),
                 Charset: "UTF-8",
               },
-
               Text: {
                 Data: customerText,
                 Charset: "UTF-8",
@@ -730,6 +698,25 @@ https://buildinreality.com/
         },
       })
     ),
-
   ]);
+
+  const [adminResult, customerResult] = results;
+
+  if (adminResult.status === "rejected") {
+    console.error("SES admin email failed:", adminResult.reason);
+  }
+
+  if (customerResult.status === "rejected") {
+    console.error("SES customer email failed:", customerResult.reason);
+  }
+
+  if (
+    adminResult.status === "rejected" ||
+    customerResult.status === "rejected"
+  ) {
+    throw new Error("One or more form emails failed to send.");
+  }
+
+  console.info("Both form emails sent successfully.");
+
 }
