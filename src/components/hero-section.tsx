@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FaArrowRight, FaPlay, FaBolt } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
+import Link from "next/link";
 
 export function HeroSection() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
@@ -35,7 +36,7 @@ export function HeroSection() {
       {/* 🔹 Content Layer */}
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-16">
         <div className="max-w-3xl space-y-8 text-center mx-auto">
-          <div className="inline-flex items-center space-x-2 bg-lime-400 text-white px-4 py-2 rounded-full text-sm font-medium">
+          <div className="inline-flex items-center space-x-2 bg-lime-400 text-slate-950 px-4 py-2 rounded-full text-sm font-semibold">
             <FaBolt size={14} />
             <span>Next-Gen Construction Technology</span>
           </div>
@@ -51,25 +52,31 @@ export function HeroSection() {
             virtual reality technology.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://docs.google.com/forms/d/e/1FAIpQLSc7jSSKcG4JBoG8mxn-wj4s5jOtw9igfsSzJcjJATuv20IYEg/viewform?usp=dialog"
-              target="_blank"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-lime-400 text-white font-medium hover:bg-gray-500 transition-colors text-lg"
-            >
-              Start Your Project
-              <FaArrowRight className="ml-2" />
-            </a>
-            <button
-              onClick={handleOpenVideo}
-              className="inline-flex items-center justify-center px-6 py-3 rounded-md border border-lime-400 text-lime-400 hover:bg-blue-50 transition-colors text-lg"
-            >
-              <FaPlay className="mr-2" />
-              Watch Demo
-            </button>
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/schedule-demo"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-lime-400 text-slate-950 font-semibold hover:bg-lime-300 transition-colors text-lg cursor-pointer"
+              >
+                Request a Demo
+                <FaArrowRight className="ml-2" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleOpenVideo}
+                className="inline-flex items-center justify-center px-6 py-3 rounded-md border border-lime-400 text-lime-400 hover:bg-lime-400/10 transition-colors text-lg cursor-pointer"
+              >
+                <FaPlay className="mr-2" />
+                Watch Demo
+              </button>
+            </div>
+            <p className="text-sm font-medium text-lime-400/90">
+              Start your 14-day free trial today.
+            </p>
           </div>
         </div>
       </div>
+
       {/* Video Modal */}
       {isVideoOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -83,6 +90,7 @@ export function HeroSection() {
             />
 
             <button
+              type="button"
               onClick={handleCloseVideo}
               className="absolute top-2 left-2 bg-white text-black rounded-full p-2 hover:bg-red-600 hover:text-white transition"
               aria-label="Close video"
