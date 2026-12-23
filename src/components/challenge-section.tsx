@@ -1,7 +1,6 @@
 import React from "react";
 import { HiOutlineExclamationCircle } from "react-icons/hi";
 import { BiHistory, BiCheckShield, BiSync } from "react-icons/bi";
-import { HiOutlineArrowRight } from "react-icons/hi";
 import { HiOutlineCube } from "react-icons/hi";
 
 export function ChallengeSection() {
