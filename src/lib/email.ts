@@ -17,14 +17,19 @@ function getRequiredEnv(name: string): string {
   return value;
 }
 
-const region = getRequiredEnv("AWS_REGION");
 const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
 const adminEmail = getRequiredEnv("ADMIN_EMAIL");
 
 // Optional: public HTTPS URL of your company logo
 const logoUrl = "https://buildinreality.com/logos/Buildinreality%20white%20logo.png";
 
-const sesClient = new SESv2Client({ region });
+const sesClient = new SESv2Client({
+  region: process.env.SES_REGION,
+  credentials: {
+    accessKeyId: process.env.SES_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
+  },
+});
 
 const BRAND = {
   navy: "#101828",
