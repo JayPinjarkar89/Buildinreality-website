@@ -63,11 +63,11 @@ export function Footer() {
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Company</h3>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li>
+                {/* <li>
                   <a href="#about" className="hover:text-lime-400 transition-colors">
                     About Us
                   </a>
-                </li>
+                </li> */}
                 <li>
                   <button
                     type="button"
