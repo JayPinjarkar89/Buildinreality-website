@@ -97,11 +97,27 @@ export async function POST(request: Request) {
       success: true,
       message: "Your demo request has been sent successfully.",
     });
-  } catch (error) {
-    console.error("Schedule Demo API error:", error);
+  } catch (error: unknown) {
+    console.error("Schedule Demo API error:", {
+      message:
+        error instanceof Error ? error.message : "Unknown error",
+
+      name:
+        error instanceof Error ? error.name : "UnknownError",
+
+      stack:
+        error instanceof Error ? error.stack : undefined,
+
+      cause:
+        error instanceof Error ? error.cause : undefined,
+
+      fullError: error,
+    });
 
     return Response.json(
-      { error: "Unable to submit your demo request. Please try again." },
+      {
+        error: "Unable to submit your demo request. Please try again.",
+      },
       { status: 500 }
     );
   }
