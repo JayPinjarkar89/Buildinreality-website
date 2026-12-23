@@ -7,8 +7,28 @@ import {
 // CONFIGURATION
 // ==========================================
 
+// function getRequiredEnv(name: string): string {
+//   const value = process.env[name];
+
+//   if (!value) {
+//     throw new Error(`Missing environment variable: ${name}`);
+//   }
+
+//   return value;
+// }
+
+// const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
+// const adminEmail = getRequiredEnv("ADMIN_EMAIL");
+
+// const sesClient = new SESv2Client({
+//   region: process.env.SES_REGION,
+//   credentials: {
+//     accessKeyId: process.env.SES_ACCESS_KEY_ID!,
+//     secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
+//   },
+// });
 function getRequiredEnv(name: string): string {
-  const value = process.env[name];
+  const value = process.env[name]?.trim();
 
   if (!value) {
     throw new Error(`Missing environment variable: ${name}`);
@@ -16,18 +36,6 @@ function getRequiredEnv(name: string): string {
 
   return value;
 }
-
-const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
-const adminEmail = getRequiredEnv("ADMIN_EMAIL");
-
-const sesClient = new SESv2Client({
-  region: process.env.SES_REGION,
-  credentials: {
-    accessKeyId: process.env.SES_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
-  },
-});
-
 // Optional: public HTTPS URL of your company logo
 const logoUrl = "https://buildinreality.com/logos/Buildinreality%20white%20logo.png";
 
@@ -366,6 +374,23 @@ export async function sendFormEmails({
   replyTo,
   confirmationMessage,
 }: SendFormEmailsParams): Promise<void> {
+  // IMPORTANT:
+  // Read environment variables inside the function.
+  // This avoids module-level configuration failures.
+
+  const fromEmail = getRequiredEnv("SES_FROM_EMAIL");
+  const adminEmail = getRequiredEnv("ADMIN_EMAIL");
+  const region = getRequiredEnv("SES_REGION");
+  const accessKeyId = getRequiredEnv("SES_ACCESS_KEY_ID");
+  const secretAccessKey = getRequiredEnv("SES_SECRET_ACCESS_KEY");
+
+  const sesClient = new SESv2Client({
+    region,
+    credentials: {
+      accessKeyId,
+      secretAccessKey,
+    },
+  });
 
   const safeName = escapeHtml(customerName);
   const safeSubject = escapeHtml(subject);
